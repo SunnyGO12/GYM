@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ares AI | Tu Entrenador Personal Implacable</title>
+    <meta name="description" content="Ares AI es tu entrenador personal implacable. Rutinas de cardio y estamina sin equipo, diseñadas científicamente para optimizar tu rendimiento y resistencia física.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-fire-flame-curved logo-icon"></i>
+                <h2>Ares<span>AI</span></h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard" id="tab-btn-dashboard">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="chat" id="tab-btn-chat">
+                    <i class="fa-solid fa-comment-medical"></i>
+                    <span>Coach IA</span>
+                    <span class="pulse-indicator" id="chat-alert"></span>
+                </button>
+                <button class="nav-item" data-tab="workouts" id="tab-btn-workouts">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <span>Mis Rutinas</span>
+                </button>
+                <button class="nav-item" data-tab="config" id="tab-btn-config">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configuración</span>
+                </button>
+            </nav>
+
+            <div class="coach-status-card">
+                <div class="coach-avatar-small">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="coach-status-info">
+                    <p class="status-title">Coach Ares</p>
+                    <p class="status-text state-neutral" id="coach-mood">Estado: Evaluándote</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-header">
+                <div class="header-welcome">
+                    <h1 id="welcome-title">¡Prepárate para sudar!</h1>
+                    <p class="text-muted">Sin excusas. Hoy es un buen día para ganar resistencia.</p>
+                </div>
+                <div class="streak-badge" id="streak-counter-badge" title="Racha de días entrenados consecutivamente">
+                    <i class="fa-solid fa-fire"></i>
+                    <span id="streak-val">0 días</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="tab-content active">
+                <!-- Profile / Quick Stats Row -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel highlight-border">
+                        <div class="stat-icon estamina-color">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-label">Estamina Estimada</span>
+                            <h3 id="stat-stamina">-- %</h3>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar estamina-bg" id="bar-stamina" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon cardio-color">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-label">Capacidad Cardio</span>
+                            <h3 id="stat-cardio">-- %</h3>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar cardio-bg" id="bar-cardio" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon level-color">
+                            <i class="fa-solid fa-ranking-star"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-label">Rendimiento Estimado</span>
+                            <h3 id="stat-performance">Nivel --</h3>
+                            <span class="stat-subtext" id="stat-xp">0 / 100 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Daily Check-In / Punishment Trigger -->
+                    <div class="grid-card glass-panel check-in-panel">
+                        <h3><i class="fa-solid fa-calendar-check text-accent"></i> Registro Diario de Actividad</h3>
+                        <p class="text-muted card-description">Sé honesto. Reportar tu estado de hoy definirá la actitud de tu entrenador.</p>
+                        
+                        <div class="check-in-actions" id="check-in-form-container">
+                            <div class="check-in-question">¿Entrenaste hoy según el plan o realizaste alguna actividad cardiovascular activa?</div>
+                            <div class="check-in-buttons">
+                                <button class="btn btn-success" id="btn-check-yes">
+                                    <i class="fa-solid fa-check"></i> Sí, cumplí
+                                </button>
+                                <button class="btn btn-danger" id="btn-check-no">
+                                    <i class="fa-solid fa-xmark"></i> No hice nada
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="penalty-alert hidden" id="penalty-display">
+                            <div class="penalty-icon">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                            </div>
+                            <div class="penalty-details">
+                                <h4>¡CASTIGO ACTIVO DE ARES!</h4>
+                                <p id="penalty-text">Por no hacer nada hoy, tu castigo obligatorio son: <strong>30 Burpees + 15 Pushups al aire libre</strong>. ¡Hazlo y repórtalo para limpiar tu honor!</p>
+                                <button class="btn btn-warning btn-sm" id="btn-resolve-penalty">
+                                    <i class="fa-solid fa-circle-check"></i> Completé el Castigo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="check-in-completed-msg hidden" id="check-in-success-msg">
+                            <div class="success-icon">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div>
+                                <h4>¡Registro Guardado!</h4>
+                                <p>Tu racha está protegida y tu entrenador está satisfecho... por ahora.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Setup Physical Profile Quick Access -->
+                    <div class="grid-card glass-panel profile-summary">
+                        <h3><i class="fa-solid fa-user-gear text-accent"></i> Tu Perfil Físico</h3>
+                        <form id="profile-form" class="compact-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="weight">Peso (kg)</label>
+                                    <input type="number" id="weight" value="70" min="40" max="200" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="height">Altura (cm)</label>
+                                    <input type="number" id="height" value="175" min="120" max="230" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="fitness-level">Condición Inicial</label>
+                                <select id="fitness-level">
+                                    <option value="sedentary">Sedentario (Me canso rápido)</option>
+                                    <option value="beginner" selected>Principiante (Hago algo de movimiento)</option>
+                                    <option value="intermediate">Intermedio (Aguanto ritmo moderado)</option>
+                                    <option value="advanced">Avanzado (Buena resistencia cardiovascular)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="training-env">Entorno de Entrenamiento</label>
+                                <select id="training-env">
+                                    <option value="outdoor" selected>Aire Libre (Ejercicios corporales)</option>
+                                    <option value="gym">Gimnasio (Máquinas y pesas)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-floppy-disk"></i> Actualizar Perfil
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Motivation Banner -->
+                <div class="motivation-banner glass-panel" id="banner-motivation">
+                    <div class="banner-content">
+                        <h4>"El dolor es temporal, pero la decepción de no dar la talla dura para siempre."</h4>
+                        <p class="banner-author">- Coach Ares</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat / Coach IA Section -->
+            <section id="chat" class="tab-content">
+                <div class="chat-layout glass-panel">
+                    <div class="chat-header">
+                        <div class="coach-avatar">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="chat-coach-info">
+                            <h3>Coach Ares</h3>
+                            <p class="sub-status" id="chat-coach-status-sub">Listo para exigirte el máximo</p>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="btn btn-outline btn-sm" id="btn-reset-chat" title="Reiniciar chat">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages-container">
+                        <div class="message coach">
+                            <div class="message-bubble">
+                                ¡Hola recluta! Soy Ares, tu entrenador personal de IA. Escuché que quieres mejorar tu estamina, resistencia y fuerza cardiovascular para rendir al máximo con tu novia, y que no vas a ir a un gimnasio. Excelente elección, la naturaleza será tu arena. 
+                                <br><br>
+                                Conmigo no hay excusas. Te daré rutinas de peso corporal y cardio intenso al aire libre. Pero ojo: si aflojas o no haces nada, te castigaré sin piedad. 
+                                <br><br>
+                                Cuéntame, ¿cuál es tu mayor obstáculo para entrenar hoy?
+                            </div>
+                            <span class="message-time">19:30</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input-field" placeholder="Escribe tu mensaje a Ares..." autocomplete="off">
+                        <button class="btn btn-primary" id="btn-send-message">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workouts Section -->
+            <section id="workouts" class="tab-content">
+                <div class="workout-header-row">
+                    <div>
+                        <h2>Tus Rutinas Outdoor para Estamina</h2>
+                        <p class="text-muted">Diseñadas para resistencia cardiovascular prolongada, control de respiración y fuerza del core sin pesas.</p>
+                    </div>
+                    <button class="btn btn-accent" id="btn-generate-workout">
+                        <i class="fa-solid fa-arrows-rotate"></i> Generar Nueva Rutina
+                    </button>
+                </div>
+
+                <div class="workout-container" id="workout-cards-container">
+                    <!-- Dynamic Workout Cards Go Here -->
+                </div>
+            </section>
+
+            <!-- Configuration Section -->
+            <section id="config" class="tab-content">
+                <div class="config-layout glass-panel">
+                    <h3><i class="fa-solid fa-gears text-accent"></i> Configuración del Entrenador</h3>
+                    
+                    <div class="config-section">
+                        <h4>Integración de Inteligencia Artificial Real</h4>
+                        <p class="text-muted">Para que la conversación sea 100% fluida, inteligente y personalizada, puedes ingresar tu API Key de Google Gemini. Tus datos se guardan de forma local en tu navegador y no se envían a ningún otro servidor.</p>
+                        
+                        <div class="api-key-box">
+                            <div class="form-group">
+                                <label for="gemini-key">Gemini API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="gemini-key" placeholder="AIzaSy...">
+                                    <button class="btn btn-primary" id="btn-save-key">Guardar</button>
+                                    <button class="btn btn-danger hidden" id="btn-remove-key">Eliminar</button>
+                                </div>
+                                <span class="help-text">¿No tienes una clave? El entrenador funcionará de todos modos en modo simulación avanzada local. Puedes obtener una clave gratis en Google AI Studio.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h4>Personalidad de tu Entrenador</h4>
+                        <div class="radio-group-cards">
+                            <label class="radio-card active">
+                                <input type="radio" name="coach-personality" value="strict" checked>
+                                <div class="radio-card-content">
+                                    <i class="fa-solid fa-mask"></i>
+                                    <h5>Implacable / Estricto</h5>
+                                    <p>Te regaña fuerte, te impone castigos severos si no haces nada y no acepta excusas.</p>
+                                </div>
+                            </label>
+                            
+                            <label class="radio-card">
+                                <input type="radio" name="coach-personality" value="motivational">
+                                <div class="radio-card-content">
+                                    <i class="fa-solid fa-face-smile-beam"></i>
+                                    <h5>Sargento Amigable</h5>
+                                    <p>Estricto pero más enfocado en levantarte el ánimo y recordar tus objetivos con tu novia.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Exercise Explanation Modal -->
+    <div id="explanation-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel highlight-border">
+            <button class="modal-close-btn" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header-row">
+                <div class="modal-icon-container"><i class="fa-solid fa-clipboard-question"></i></div>
+                <div>
+                    <h3 id="modal-exercise-title">Nombre del Ejercicio</h3>
+                    <p class="text-muted" style="font-size:0.8rem;">Técnica correcta recomendada por Coach Ares</p>
+                </div>
+            </div>
+            <div class="modal-body-content">
+                <div class="modal-section">
+                    <h5><i class="fa-solid fa-person-running text-accent"></i> Técnica y Postura</h5>
+                    <p id="modal-exercise-desc">Instrucciones detalladas...</p>
+                </div>
+                <div class="modal-section">
+                    <h5><i class="fa-solid fa-lightbulb text-accent"></i> Ejemplo de Ejecución</h5>
+                    <p id="modal-exercise-example">Ejemplo práctico...</p>
+                </div>
+                <div class="modal-section">
+                    <h5><i class="fa-solid fa-wind text-accent"></i> Respiración y Suelo Pélvico</h5>
+                    <p id="modal-exercise-breathing">Pautas de respiración...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Workout Player Modal -->
+    <div id="workout-player-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel highlight-border player-modal-content">
+            <div class="player-header">
+                <h3 id="player-workout-title">Rutina Activa</h3>
+                <p id="player-workout-day"></p>
+            </div>
+            
+            <div class="player-body">
+                <!-- Phase Badge -->
+                <div id="player-phase-badge">PREPARACIÓN</div>
+                
+                <!-- Huge Timer Circle -->
+                <div class="timer-display-box">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" class="timer-circle-bg"></circle>
+                        <circle id="timer-circle-progress" cx="50" cy="50" r="45" class="timer-circle-fg"></circle>
+                    </svg>
+                    <span id="player-timer-text">00</span>
+                </div>
+
+                <!-- Exercise Card -->
+                <div class="current-exercise-card">
+                    <h4 id="player-exercise-name">Cargando...</h4>
+                    <p id="player-exercise-instructions" class="text-secondary"></p>
+                </div>
+
+                <!-- Ares Voice / Motivation Quote -->
+                <div class="coach-motivation-speech">
+                    <i class="fa-solid fa-volume-high" id="btn-toggle-voice" title="Silenciar/Activar voz de Ares"></i>
+                    <span id="player-coach-motivation">"Okey haremos esto, se hace así..."</span>
+                </div>
+            </div>
+            
+            <div class="player-footer">
+                <button class="btn btn-outline" id="btn-pause-player"><i class="fa-solid fa-pause" id="btn-pause-icon"></i> <span id="btn-pause-text">Pausar</span></button>
+                <button class="btn btn-danger" id="btn-quit-player"><i class="fa-solid fa-circle-xmark"></i> Salir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workout Feedback Modal -->
+    <div id="feedback-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel highlight-border" style="max-width: 500px;">
+            <div class="modal-header-row">
+                <div class="modal-icon-container"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                <div>
+                    <h3 style="font-family:var(--font-heading); font-weight:800; font-size:1.4rem;">Retroalimentación</h3>
+                    <p class="text-muted" style="font-size:0.8rem;">Dile a Ares qué pudiste hacer y qué no</p>
+                </div>
+            </div>
+            
+            <div class="modal-body-content" id="feedback-modal-body" style="gap: 1rem; overflow-y: auto; max-height: 45vh;">
+                <!-- Dynamically populated rows -->
+            </div>
+            
+            <div style="margin-top: 1rem;" class="form-group">
+                <label for="feedback-comments" style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">¿Cómo te sentiste hoy? (Excusas o notas)</label>
+                <input type="text" id="feedback-comments" placeholder="Ej. Sentí mucho cansancio en piernas, me costó respirar..." style="width: 100%;">
+            </div>
+            
+            <div class="player-footer" style="margin-top: 1.5rem; justify-content: flex-end;">
+                <button class="btn btn-primary" id="btn-submit-feedback">Enviar Retroalimentación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
